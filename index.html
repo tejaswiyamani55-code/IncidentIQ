@@ -1,0 +1,40 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IncidentIQ</title>
+<style>
+:root{--bg:#eef1f6;--fg:#17233b;--card:#fff;--mem:#5b3fd1}
+@media(prefers-color-scheme:dark){:root{--bg:#141b2b;--fg:#e6eaf3;--card:#1e2740;--mem:#a996ff}}
+body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--fg);max-width:1000px;margin:auto;padding:20px}
+section{background:var(--card);padding:16px;border-radius:8px;margin:14px 0}
+.mem{border-left:6px solid var(--mem)}pre{white-space:pre-wrap;font-size:13px}
+button,select,textarea{font:inherit;padding:8px;margin:4px 6px 4px 0}textarea{width:95%}
+button{background:var(--mem);color:var(--card);border:0;border-radius:6px;cursor:pointer}button:disabled{opacity:.5}
+</style>
+<h1>IncidentIQ</h1><p>Payment incidents, investigated with what your team learned last time.</p>
+<section><select id="sc"></select><label><input type="checkbox" id="um" checked> Use Hindsight memory</label>
+<button id="go">Investigate</button><pre id="ev"></pre><p id="msg" role="status"></p></section>
+<div id="out"></div>
+<section id="res" hidden><h2>Confirm what really happened</h2><textarea id="cause" placeholder="Confirmed root cause"></textarea>
+<textarea id="fix" placeholder="Fix that worked"></textarea><button id="save">Resolve and save to memory</button></section>
+<section><h2>Incident history</h2><ul id="hist"></ul></section>
+<script>
+const $=i=>document.getElementById(i), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const list=a=>'<ul>'+[].concat(a).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>';
+let S={}, current;
+async function api(url,body){const r=await fetch(url,body&&{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ const d=await r.json().catch(()=>({detail:r.statusText}));if(!r.ok)throw Error(typeof d.detail=='string'?d.detail:'Fill in both fields (5+ characters).');return d}
+async function load(){const d=await api('/api/state');S=d.scenarios;
+ if(!$('sc').options.length){for(const k in S)$('sc').add(new Option(S[k].title,k));show()}
+ $('hist').innerHTML=d.incidents.map(i=>`<li>#${i.id} ${esc(S[i.scenario].title)}: ${i.status}</li>`).join('')||'<li>No incidents yet.</li>'}
+function show(){const s=S[$('sc').value];$('ev').textContent=['Logs',...s.logs,'','Changes',...s.changes].join('\n');
+ $('cause').value=s.cause;$('fix').value=s.fix;$('out').innerHTML='';$('res').hidden=true}
+$('sc').onchange=show;
+$('go').onclick=async()=>{$('go').disabled=true;$('msg').textContent='Investigating…';
+ try{const {id,report:r}=await api('/api/investigate',{scenario:$('sc').value,use_memory:$('um').checked});current=id;
+  $('out').innerHTML=`<section class="mem"><h2>What memory recalled</h2>${r.memories.length?list(r.memories):'<p>'+(r.use_memory?'Nothing yet for this incident.':'Memory is off.')+'</p>'}<p><b>How it changed the answer:</b> ${esc(r.memory_used||'none')}</p></section>
+  <section><h2>${esc(r.summary)}</h2>${r.hypotheses.map(h=>`<h3>${esc(h.cause)} (${esc(h.confidence)} confidence)</h3>${list(h.evidence)}`).join('')}
+  <h3>Next steps, for a human to approve</h3>${list(r.steps)}<small>Agent tool calls: ${esc(r.trace.join(', ')||'none')}</small></section>`;
+  $('res').hidden=false;$('msg').textContent='';load()}catch(e){$('msg').textContent=e.message}$('go').disabled=false};
+$('save').onclick=async()=>{$('save').disabled=true;
+ try{await api(`/api/incidents/${current}/resolve`,{cause:$('cause').value,fix:$('fix').value});$('msg').textContent='Saved to memory.';$('res').hidden=true;load()}
+ catch(e){$('msg').textContent=e.message}$('save').disabled=false};
+load();
+</script>

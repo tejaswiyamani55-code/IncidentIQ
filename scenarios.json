@@ -1,0 +1,10 @@
+{
+ "first": {"title": "Payment API returning HTTP 500", "service": "payment-service",
+  "logs": ["10:20:01 ERROR db pool exhausted (size=5, waiting=48)", "10:20:05 ERROR charge failed: timeout acquiring connection", "10:20:08 ERROR POST /payments 500"],
+  "changes": ["11:00 previous day: deploy v2.4.1", "a1f9c3 config: DB_POOL_SIZE 20 -> 5", "b77e02 retry: max attempts 2 -> 5"],
+  "cause": "v2.4.1 cut DB_POOL_SIZE from 20 to 5 and extra retries used up the pool.", "fix": "Restored DB_POOL_SIZE to 20, capped retries at 2, redeployed."},
+ "repeat": {"title": "Checkout payments failing with 500s", "service": "payment-service",
+  "logs": ["18:42:10 ERROR timeout acquiring db connection", "18:42:12 WARN retry 4/5 for order 88123", "18:42:15 ERROR POST /payments 500"],
+  "changes": ["18:30 deploy v2.7.0", "c40d1a feat: add fraud check inside the payment DB transaction", "d913aa chore: bump logging library"],
+  "cause": "", "fix": ""}
+}

@@ -1,0 +1,30 @@
+{
+  "payment_http_500": {
+    "title": "Payment API returning HTTP 500",
+    "service": "payment-service",
+    "logs": [
+      "2026-12-17 10:20:01 ERROR payment-service Database connection pool exhausted",
+      "2026-12-17 10:20:05 ERROR payment-service Unable to process payment request",
+      "2026-12-17 10:20:08 ERROR payment-service HTTP 500 returned to client"
+    ],
+    "changes": [
+      "v2.14.0 (a91f3c2d) by alex.chen: Tune SQLAlchemy pool_size=5 and max_overflow=0 in config/database.py"
+    ],
+    "cause": "Database connection pool size was reduced to pool_size=5 with max_overflow=0 in v2.14.0",
+    "fix": "Restore pool_size=25 and max_overflow=15 in config/database.py and roll out v2.14.1"
+  },
+  "checkout_payments_failing": {
+    "title": "Checkout payments failing",
+    "service": "payment-service",
+    "logs": [
+      "2026-12-18 14:05:12 ERROR payment-service TimeoutError: Database connection pool exhausted after 5000ms wait",
+      "2026-12-18 14:05:18 ERROR payment-service Checkout transaction aborted: could not acquire DB session from pool",
+      "2026-12-18 14:05:22 ERROR payment-service POST /api/v1/checkout/confirm returned HTTP 500"
+    ],
+    "changes": [
+      "v2.14.3 (d44b8e11) by priya.nair: Re-enable strict pool cap on checkout worker nodes in config/database.py"
+    ],
+    "cause": "Strict DB connection pool cap re-introduced in v2.14.3 caused pool exhaustion under checkout load",
+    "fix": "Revert strict pool cap in config/database.py to pool_size=25, max_overflow=15 and redeploy"
+  }
+}

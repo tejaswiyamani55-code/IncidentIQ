@@ -1,0 +1,29 @@
+[
+  {
+    "key": "payment-http-500",
+    "title": "Payment API returning HTTP 500",
+    "service": "payment-service",
+    "severity": "critical",
+    "description": "Customers are seeing HTTP 500 errors during card authorization on /api/v1/payments/charge.",
+    "source": "simulator",
+    "created_at": "2026-12-17T10:20:00Z"
+  },
+  {
+    "key": "checkout-payments-failing",
+    "title": "Checkout payments failing",
+    "service": "payment-service",
+    "severity": "high",
+    "description": "Checkout completion rate dropped 42% after the latest payment-service rollout; requests time out acquiring DB connections.",
+    "source": "simulator",
+    "created_at": "2026-12-18T14:05:00Z"
+  },
+  {
+    "key": "webhook-latency-spike",
+    "title": "Stripe webhook worker queue backlog",
+    "service": "billing-worker",
+    "severity": "medium",
+    "description": "Webhook processing latency jumped from 180ms to 9.4s with retry spikes.",
+    "source": "simulator",
+    "created_at": "2026-12-18T16:30:00Z"
+  }
+]

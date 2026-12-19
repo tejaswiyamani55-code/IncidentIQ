@@ -1,0 +1,29 @@
+[
+  {
+    "service": "payment-service",
+    "version": "v2.14.0",
+    "commit_id": "a91f3c2d",
+    "commit_message": "Tune SQLAlchemy pool_size=5 and max_overflow=0 for memory savings",
+    "author": "alex.chen",
+    "changed_files": ["config/database.py", "helm/payment-service/values.yaml"],
+    "deployed_at": "2026-12-17T10:12:00Z"
+  },
+  {
+    "service": "payment-service",
+    "version": "v2.14.3",
+    "commit_id": "d44b8e11",
+    "commit_message": "Re-enable strict pool cap on checkout worker nodes",
+    "author": "priya.nair",
+    "changed_files": ["config/database.py", "services/checkout_handler.py"],
+    "deployed_at": "2026-12-18T13:55:00Z"
+  },
+  {
+    "service": "billing-worker",
+    "version": "v1.9.1",
+    "commit_id": "7c2e109a",
+    "commit_message": "Add synchronous invoice PDF generation inside webhook handler",
+    "author": "sam.patel",
+    "changed_files": ["workers/webhook_consumer.py"],
+    "deployed_at": "2026-12-18T16:15:00Z"
+  }
+]

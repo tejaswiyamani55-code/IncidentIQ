@@ -1,0 +1,58 @@
+[
+  {
+    "incident_key": "payment-http-500",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "Database connection pool exhausted (active=50/50, waiting=34)",
+    "timestamp": "2026-12-17T10:20:01Z"
+  },
+  {
+    "incident_key": "payment-http-500",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "Unable to process payment request: QueuePool limit of size 5 overflow 0 reached",
+    "timestamp": "2026-12-17T10:20:05Z"
+  },
+  {
+    "incident_key": "payment-http-500",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "HTTP 500 returned to client on POST /api/v1/payments/charge",
+    "timestamp": "2026-12-17T10:20:08Z"
+  },
+  {
+    "incident_key": "checkout-payments-failing",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "TimeoutError: Database connection pool exhausted after 5000ms wait",
+    "timestamp": "2026-12-18T14:05:12Z"
+  },
+  {
+    "incident_key": "checkout-payments-failing",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "Checkout transaction aborted: could not acquire DB session from pool",
+    "timestamp": "2026-12-18T14:05:18Z"
+  },
+  {
+    "incident_key": "checkout-payments-failing",
+    "service": "payment-service",
+    "level": "ERROR",
+    "message": "POST /api/v1/checkout/confirm returned HTTP 500 (gateway_db_pool_timeout)",
+    "timestamp": "2026-12-18T14:05:22Z"
+  },
+  {
+    "incident_key": "webhook-latency-spike",
+    "service": "billing-worker",
+    "level": "WARN",
+    "message": "Redis consumer lag exceeded 1200 messages on queue:webhooks",
+    "timestamp": "2026-12-18T16:30:10Z"
+  },
+  {
+    "incident_key": "webhook-latency-spike",
+    "service": "billing-worker",
+    "level": "ERROR",
+    "message": "Downstream invoice PDF renderer timed out after 8000ms",
+    "timestamp": "2026-12-18T16:30:19Z"
+  }
+]
